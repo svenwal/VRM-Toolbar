@@ -7,6 +7,9 @@ OUT = str(ROOT / "docs")
 
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
+ ("0.4.1", "2026-12-16", {
+   "Fixed": ["The Live Activity stayed in the menu bar with old values after quitting the app. Quitting now ends it."],
+ }),
  ("0.4.0", "2026-12-16", {
    "Added": ["<b>Live Activity</b> display on macOS 27.3 or later: choose <i>Displays › Show in › Live Activity</i> to see your values as a live activity in the menu bar."],
    "Fixed": ["The value on the Dock icon could stop updating."],
@@ -141,7 +144,8 @@ doc("displays", "Displays", "A display is one value, shown in the menu bar, the 
 <li>The first value appears next to the bolt in the menu bar (in the Dynamic Island on Macs that have one). Open the activity to see the others, with a battery ring if a state of charge is known.</li>
 <li>Updates are sent at most every 5 seconds, and only while VRM Toolbar is running.</li>
 <li>If you dismiss the activity, it stays away until you change its values or bring VRM Toolbar to the front. The same applies if macOS ends it after its time limit.</li>
-<li><i>Only show while active</i> applies too. When every value is idle, the activity ends.</li></ul>
+<li><i>Only show while active</i> applies too. When every value is idle, the activity ends.</li>
+<li>Quitting VRM Toolbar ends the activity.</li></ul>
 <h2>Options</h2>
 <table><tr><th>Option</th><th>Effect</th></tr>
 <tr><td>Label</td><td>Overrides the name shown for the value.</td></tr>

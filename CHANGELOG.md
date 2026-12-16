@@ -2,6 +2,11 @@
 
 All notable changes to VRM Toolbar. Newest first.
 
+## 0.4.1 - 2026-12-16
+
+### Fixed
+- The Live Activity stayed in the menu bar with old values after quitting the app. Quitting now ends it.
+
 ## 0.4.0 - 2026-12-16
 
 ### Added

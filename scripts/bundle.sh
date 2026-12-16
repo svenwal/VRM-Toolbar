@@ -8,7 +8,7 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/VRMToolbar" "$APP/Contents/MacOS/"
 mkdir -p "$APP/Contents/Resources"; cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 BIN="$(swift build -c release --show-bin-path)"
-VERSION=0.4.0
+VERSION=0.4.1
 APPEX="$APP/Contents/PlugIns/VRMWidget.appex"
 mkdir -p "$APPEX/Contents/MacOS"
 cp "$BIN/VRMWidget" "$APPEX/Contents/MacOS/"

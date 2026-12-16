@@ -1,4 +1,6 @@
+import ActivityKit
 import SwiftUI
+import VRMShared
 
 @MainActor
 final class AppModel {
@@ -37,6 +39,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
         NSApp.mainMenu = Self.makeMainMenu()
         AppModel.shared.start()
+    }
+
+    /// A Live Activity outlives its app and would sit there with frozen values, so end it before quitting.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard #available(macOS 27.3, *), !Activity<VRMActivityAttributes>.activities.isEmpty else { return .terminateNow }
+        Task {
+            for activity in Activity<VRMActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+            sender.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

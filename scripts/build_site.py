@@ -7,6 +7,9 @@ OUT = str(ROOT / "docs")
 
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
+ ("0.3.1", "2026-12-16", {
+   "Fixed": ["Floating windows could no longer be dragged on macOS 27.3."],
+ }),
  ("0.3.0", "2026-11-01", {
    "Added": ["Configurable widgets. Create any number of <b>widget sets</b> on the new Widgets page, assign values with <i>Show in › Widget</i>, then right-click a widget and choose <i>Edit Widget</i> to pick its set. See <a href=\"widgets.html\">Widgets</a>.",
              "Widgets show the name of their set next to the update time."],

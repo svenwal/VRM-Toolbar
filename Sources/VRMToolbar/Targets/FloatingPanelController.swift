@@ -43,7 +43,7 @@ final class FloatingPanelController {
         p.backgroundColor = .clear
         p.hasShadow = true
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        p.contentView = NSHostingView(rootView: FloatingView(store: store, windowId: config.id) { [weak p] size in
+        p.contentView = DraggableHostingView(rootView: FloatingView(store: store, windowId: config.id) { [weak p] size in
             // Grow/shrink with the content while keeping the top-left corner fixed.
             guard let p, size.width > 0, size.height > 0 else { return }
             var frame = p.frame
@@ -59,6 +59,18 @@ final class FloatingPanelController {
             p.setFrameTopLeftPoint(NSPoint(x: screen.visibleFrame.maxX - 260 - offset, y: screen.visibleFrame.maxY - 40 - offset))
         }
         return p
+    }
+}
+
+/// Drags the window itself: since macOS 27 `isMovableByWindowBackground` no longer works over SwiftUI content.
+/// The panels have no controls, so every left click can start a drag (hover and the context menu are unaffected).
+private final class DraggableHostingView<Content: View>: NSHostingView<Content> {
+    override var mouseDownCanMoveWindow: Bool { false }   // avoid AppKit also dragging
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.control) { super.mouseDown(with: event) }   // ctrl-click: context menu
+        else { window?.performDrag(with: event) }
     }
 }
 

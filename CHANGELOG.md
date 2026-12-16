@@ -2,6 +2,11 @@
 
 All notable changes to VRM Toolbar. Newest first.
 
+## 0.3.1 - 2026-12-16
+
+### Fixed
+- Floating windows could no longer be dragged on macOS 27.3.
+
 ## 0.3.0 - 2026-11-01
 
 ### Added

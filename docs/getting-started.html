@@ -17,12 +17,8 @@
 <li>A Victron installation that reports to the <b>VRM portal</b> (a GX device such as a Cerbo GX, or a VRM-connected Venus OS).</li>
 <li>A VRM account. An access token is recommended.</li></ul>
 <h2>1. Install</h2>
-<p>There are no prebuilt releases yet, so build the app yourself. It takes one command and needs the Xcode command line tools:</p>
-<pre><code>git clone https://github.com/svenwal/VRM-Toolbar.git
-cd VRM-Toolbar
-./scripts/bundle.sh
-open build/VRMToolbar.app</code></pre>
-<p>See <a href="build.html">Build from source</a> for details, including code signing.</p>
+<p>Download the DMG from the <a href="https://github.com/svenwal/VRM-Toolbar/releases/latest">latest release</a>, open it and drag <b>VRM Toolbar</b> to Applications. It is signed and notarized, and needs a Mac with Apple Silicon.</p>
+<p>On an Intel Mac, or to run from source, see <a href="build.html">Build from source</a>.</p>
 <h2>2. Sign in</h2>
 <p>On first launch the settings window opens on the <b>Account</b> page. Paste a VRM access token (<a href="account.html">how to create one</a>) and press <b>Sign in</b>. The app reads your installations and starts listening for values.</p>
 <h2>3. Add a display</h2>

@@ -8,6 +8,7 @@ OUT = str(ROOT / "docs")
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
  ("0.3.1", "2026-12-16", {
+   "Added": ["Download as a signed and notarized DMG from <a href=\"https://github.com/svenwal/VRM-Toolbar/releases/latest\">GitHub Releases</a> (Apple Silicon)."],
    "Fixed": ["Floating windows could no longer be dragged on macOS 27.3."],
  }),
  ("0.3.0", "2026-11-01", {
@@ -89,12 +90,8 @@ doc("getting-started", "Getting started", "From download to your first live batt
 <li>A Victron installation that reports to the <b>VRM portal</b> (a GX device such as a Cerbo GX, or a VRM-connected Venus OS).</li>
 <li>A VRM account. An access token is recommended.</li></ul>
 <h2>1. Install</h2>
-<p>There are no prebuilt releases yet, so build the app yourself. It takes one command and needs the Xcode command line tools:</p>
-<pre><code>git clone https://github.com/svenwal/VRM-Toolbar.git
-cd VRM-Toolbar
-./scripts/bundle.sh
-open build/VRMToolbar.app</code></pre>
-<p>See <a href="build.html">Build from source</a> for details, including code signing.</p>
+<p>Download the DMG from the <a href="https://github.com/svenwal/VRM-Toolbar/releases/latest">latest release</a>, open it and drag <b>VRM Toolbar</b> to Applications. It is signed and notarized, and needs a Mac with Apple Silicon.</p>
+<p>On an Intel Mac, or to run from source, see <a href="build.html">Build from source</a>.</p>
 <h2>2. Sign in</h2>
 <p>On first launch the settings window opens on the <b>Account</b> page. Paste a VRM access token (<a href="account.html">how to create one</a>) and press <b>Sign in</b>. The app reads your installations and starts listening for values.</p>
 <h2>3. Add a display</h2>
@@ -286,7 +283,7 @@ home = head("VRM Toolbar — your Victron battery, always in sight", "A native M
 <img class="app-icon" src="assets/icon.png" alt="VRM Toolbar app icon">
 <h1>Your Victron system, <em>always in sight.</em></h1>
 <p class="lead">VRM Toolbar puts battery charge, solar yield and any other VRM value into your Mac’s menu bar, Dock icon or beautifully styled floating windows. Live, not eventually.</p>
-<div class="actions"><a class="btn primary" href="getting-started.html">Get started</a><a class="btn" href="{REPO}">View on GitHub</a></div>
+<div class="actions"><a class="btn primary" href="{REPO}/releases/latest">Download for Mac</a><a class="btn" href="getting-started.html">Get started</a><a class="btn" href="{REPO}">View on GitHub</a></div>
 <p style="margin-top:22px"><span class="badge glass"><i></i>Free &amp; open source · macOS 14+ · Native SwiftUI</span></p>
 </div>
 <div class="stage" aria-hidden="true">

@@ -4,6 +4,9 @@ All notable changes to VRM Toolbar. Newest first.
 
 ## 0.3.1 - 2026-12-16
 
+### Added
+- Download as a signed and notarized DMG from <a href="https://github.com/svenwal/VRM-Toolbar/releases/latest">GitHub Releases</a> (Apple Silicon).
+
 ### Fixed
 - Floating windows could no longer be dragged on macOS 27.3.
 

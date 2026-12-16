@@ -4,7 +4,11 @@ Your Victron battery, always in sight. VRM Toolbar shows live values from your [
 
 **Docs & homepage:** https://svenwal.github.io/VRM-Toolbar/
 
-## Quick start
+## Download
+
+Get the signed and notarized DMG (Apple Silicon, macOS 14+) from the [latest release](https://github.com/svenwal/VRM-Toolbar/releases/latest).
+
+## Build from source
 
 Requires macOS 14+ and the Xcode command line tools.
 

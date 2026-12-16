@@ -57,9 +57,12 @@ PLIST
 # A stable signing identity keeps the Keychain from asking for your password after every rebuild.
 # Override with SIGN_IDENTITY=...; falls back to ad-hoc (which changes identity on each build).
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -1)}"
+# Distribution builds (scripts/release.sh) need the hardened runtime and a secure timestamp for notarization.
+SIGN_FLAGS=()
+[[ "$IDENTITY" == "Developer ID"* ]] && SIGN_FLAGS=(--options runtime --timestamp)
 if [[ -n "$IDENTITY" ]]; then
-  codesign --force --sign "$IDENTITY" --identifier world.walther.vrm-toolbar.widget --entitlements Resources/Widget.entitlements "$APPEX"
-  codesign --force --sign "$IDENTITY" --identifier world.walther.vrm-toolbar --entitlements Resources/App.entitlements "$APP"
+  codesign --force $SIGN_FLAGS --sign "$IDENTITY" --identifier world.walther.vrm-toolbar.widget --entitlements Resources/Widget.entitlements "$APPEX"
+  codesign --force $SIGN_FLAGS --sign "$IDENTITY" --identifier world.walther.vrm-toolbar --entitlements Resources/App.entitlements "$APP"
 else
   echo "warning: no signing identity found, using ad-hoc signature (Keychain will prompt after each rebuild)"
   codesign --force --sign - --entitlements Resources/Widget.entitlements "$APPEX"

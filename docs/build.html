@@ -13,7 +13,7 @@
 <div class="docs"><aside class="side glass"><h5>Documentation</h5><a class="" href="getting-started.html"><span>🚀</span>Getting started</a><a class="" href="account.html"><span>🔑</span>Account & access token</a><a class="" href="displays.html"><span>📊</span>Displays</a><a class="" href="windows.html"><span>🪟</span>Floating windows</a><a class="" href="live-and-history.html"><span>⚡</span>Live data & history</a><a class="" href="widgets.html"><span>🧩</span>Widgets</a><a class="" href="settings.html"><span>⚙️</span>General settings</a><a class="on" href="build.html"><span>🛠</span>Build from source</a><a class="" href="troubleshooting.html"><span>🩺</span>Troubleshooting & privacy</a></aside>
 <main class="doc glass"><h1>Build from source</h1><p class="lede">VRM Toolbar is a Swift package with no third-party dependencies.</p>
 <h2>Requirements</h2>
-<ul><li>macOS 14 or newer</li><li>Xcode 16+ or the matching command line tools (Swift 6 toolchain)</li></ul>
+<ul><li>macOS 14 or newer</li><li>Xcode 27.3 or later (the macOS 27.3 SDK is needed for Live Activities; the built app still runs on macOS 14)</li></ul>
 <h2>Build &amp; run</h2>
 <pre><code>./scripts/bundle.sh          # release build → build/VRMToolbar.app
 open build/VRMToolbar.app</code></pre>
@@ -22,6 +22,10 @@ open build/VRMToolbar.app</code></pre>
 <p>The script picks the first <b>Apple Development</b> identity in your Keychain. Override with:</p>
 <pre><code>SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" ./scripts/bundle.sh</code></pre>
 <p>Without an identity it falls back to an ad-hoc signature. That works, but macOS will ask for Keychain access again after each rebuild.</p>
+<h2>Release builds</h2>
+<p><code>./scripts/release.sh</code> builds, signs with your <b>Developer ID Application</b> identity, notarizes and staples <code>build/VRMToolbar-&lt;version&gt;.dmg</code>. Store the notarization credentials once:</p>
+<pre><code>xcrun notarytool store-credentials vrm-notary --team-id YOURTEAMID</code></pre>
+<p>The app group used by the widgets is prefixed with the author’s team ID. To use widgets in your own signed build, replace it in <code>Resources/*.entitlements</code> and <code>Sources/VRMShared/WidgetSnapshot.swift</code>.</p>
 <h2>Tests</h2>
 <pre><code>swift test</code></pre>
 <p>Covers configuration decoding, the VRM client and stats parsing, and the MQTT packet codec.</p>
@@ -31,7 +35,7 @@ open build/VRMToolbar.app</code></pre>
 <tr><td><code>Live/</code></td><td>Minimal MQTT-over-WebSocket client and live stream</td></tr>
 <tr><td><code>State/</code></td><td>Metric store, display configuration</td></tr>
 <tr><td><code>History/</code></td><td>History store and hover chart</td></tr>
-<tr><td><code>Targets/</code></td><td>Menu bar, Dock and floating window controllers</td></tr>
+<tr><td><code>Targets/</code></td><td>Menu bar, Dock, floating window, widget and Live Activity controllers</td></tr>
 <tr><td><code>UI/</code></td><td>Settings window pages and the glass kit</td></tr></table>
 <h2>App icon</h2>
 <p><code>swift scripts/make_icon.swift</code> redraws <code>Resources/AppIcon.icns</code>.</p>

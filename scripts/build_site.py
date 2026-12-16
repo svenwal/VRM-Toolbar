@@ -90,7 +90,7 @@ def doc(slug, title, lede, body):
 
 doc("getting-started", "Getting started", "From download to your first live battery readout in about five minutes.", '''
 <h2>What you need</h2>
-<ul><li>A Mac running <b>macOS 14 Sonoma or newer</b>. Liquid Glass styling is used on macOS 26 and falls back to system materials on older versions.</li>
+<ul><li>A Mac running <b>macOS 14 Sonoma or newer</b>. Liquid Glass styling is used on macOS 26 and falls back to system materials on older versions. Live Activities need macOS 27.3.</li>
 <li>A Victron installation that reports to the <b>VRM portal</b> (a GX device such as a Cerbo GX, or a VRM-connected Venus OS).</li>
 <li>A VRM account. An access token is recommended.</li></ul>
 <h2>1. Install</h2>
@@ -100,7 +100,7 @@ doc("getting-started", "Getting started", "From download to your first live batt
 <p>On first launch the settings window opens on the <b>Account</b> page. Paste a VRM access token (<a href="account.html">how to create one</a>) and press <b>Sign in</b>. The app reads your installations and starts listening for values.</p>
 <h2>3. Add a display</h2>
 <ol><li>Open <b>Displays</b> and press <b>Add display</b>.</li>
-<li>Choose <b>Show in</b>: Menu bar, Dock icon, Floating window or Widget.</li>
+<li>Choose <b>Show in</b>: Menu bar, Dock icon, Floating window, Widget or (on macOS 27.3 or later) Live Activity.</li>
 <li>Pick a value from the list, for example <i>Battery state of charge</i>. Values marked with ⚡ are streamed live.</li>
 <li>Optionally set a label, unit or SF Symbol.</li></ol>
 <p>It appears immediately. Add as many as you like, and drag them to reorder.</p>
@@ -125,17 +125,23 @@ doc("account", "Account & access token", "Connect VRM Toolbar to your Victron VR
 <p>If your account has more than one installation, each display has an <b>Installation</b> picker, so you can mix values from a boat, a camper and a cabin.</p>
 ''')
 
-doc("displays", "Displays", "A display is one value, shown in the menu bar, the Dock icon, a floating window or a widget.", '''
+doc("displays", "Displays", "A display is one value, shown in the menu bar, the Dock icon, a floating window, a widget or a Live Activity.", '''
 <h2>The Displays page</h2>
-<h2>Live Activity</h2>
-<p>On macOS 27.3 or later, choose <b>Show in › Live Activity</b>. All values with this target share one activity (up to six): the first is shown next to the bolt in the menu bar, the rest when you open it. macOS limits how long a Live Activity runs. If it disappears, open the VRM Toolbar settings to start it again.</p>
-<p>The list on the left is grouped by where each display appears: <b>Menu bar</b>, <b>Dock icon</b>, one group per floating window and one per widget set. Groups collapse. Hover a row to reveal move up/down arrows and a delete button, or drag rows to reorder them within their group. The editor on the right changes the selected display.</p>
+<p>The list on the left is grouped by where each display appears: <b>Menu bar</b>, <b>Dock icon</b>, one group per floating window, one per widget set and one for the Live Activity. Groups collapse. Hover a row to reveal move up/down arrows and a delete button, or drag rows to reorder them within their group. The editor on the right changes the selected display.</p>
 <h2>Targets</h2>
 <table><tr><th>Target</th><th>What you get</th></tr>
 <tr><td><b>Menu bar</b></td><td>One status item per display, with an optional SF Symbol in front and the value as text. Dimmed when the data is stale.</td></tr>
 <tr><td><b>Dock icon</b></td><td>The Dock tile renders up to three values over an electric-blue badge. The Dock icon is always visible by default; with <i>Always show Dock icon</i> turned off, it appears only while a display uses it.</td></tr>
 <tr><td><b>Floating window</b></td><td>A translucent, always-on-top panel with any number of values. See <a href="windows.html">Floating windows</a>.</td></tr>
-<tr><td><b>Widget</b></td><td>A value collected into a widget set for Notification Center and the desktop. See <a href="widgets.html">Widgets</a>.</td></tr></table>
+<tr><td><b>Widget</b></td><td>A value collected into a widget set for Notification Center and the desktop. See <a href="widgets.html">Widgets</a>.</td></tr>
+<tr><td><b>Live Activity</b></td><td>macOS 27.3 or later. A live activity in the menu bar, see below.</td></tr></table>
+<h2>Live Activity</h2>
+<p>Choose <b>Show in › Live Activity</b>. The option is hidden on Macs older than macOS 27.3.</p>
+<ul><li>All values with this target share <b>one</b> activity, up to six. Drag them in the Displays list to change their order.</li>
+<li>The first value appears next to the bolt in the menu bar (in the Dynamic Island on Macs that have one). Open the activity to see the others, with a battery ring if a state of charge is known.</li>
+<li>Updates are sent at most every 5 seconds, and only while VRM Toolbar is running.</li>
+<li>If you dismiss the activity, it stays away until you change its values or bring VRM Toolbar to the front. The same applies if macOS ends it after its time limit.</li>
+<li><i>Only show while active</i> applies too. When every value is idle, the activity ends.</li></ul>
 <h2>Options</h2>
 <table><tr><th>Option</th><th>Effect</th></tr>
 <tr><td>Label</td><td>Overrides the name shown for the value.</td></tr>
@@ -221,7 +227,7 @@ doc("settings", "General settings", "Refresh interval, launch at login, and Dock
 
 doc("build", "Build from source", "VRM Toolbar is a Swift package with no third-party dependencies.", '''
 <h2>Requirements</h2>
-<ul><li>macOS 14 or newer</li><li>Xcode 16+ or the matching command line tools (Swift 6 toolchain)</li></ul>
+<ul><li>macOS 14 or newer</li><li>Xcode 27.3 or later (the macOS 27.3 SDK is needed for Live Activities; the built app still runs on macOS 14)</li></ul>
 <h2>Build &amp; run</h2>
 <pre><code>./scripts/bundle.sh          # release build → build/VRMToolbar.app
 open build/VRMToolbar.app</code></pre>
@@ -230,6 +236,10 @@ open build/VRMToolbar.app</code></pre>
 <p>The script picks the first <b>Apple Development</b> identity in your Keychain. Override with:</p>
 <pre><code>SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" ./scripts/bundle.sh</code></pre>
 <p>Without an identity it falls back to an ad-hoc signature. That works, but macOS will ask for Keychain access again after each rebuild.</p>
+<h2>Release builds</h2>
+<p><code>./scripts/release.sh</code> builds, signs with your <b>Developer ID Application</b> identity, notarizes and staples <code>build/VRMToolbar-&lt;version&gt;.dmg</code>. Store the notarization credentials once:</p>
+<pre><code>xcrun notarytool store-credentials vrm-notary --team-id YOURTEAMID</code></pre>
+<p>The app group used by the widgets is prefixed with the author’s team ID. To use widgets in your own signed build, replace it in <code>Resources/*.entitlements</code> and <code>Sources/VRMShared/WidgetSnapshot.swift</code>.</p>
 <h2>Tests</h2>
 <pre><code>swift test</code></pre>
 <p>Covers configuration decoding, the VRM client and stats parsing, and the MQTT packet codec.</p>
@@ -239,7 +249,7 @@ open build/VRMToolbar.app</code></pre>
 <tr><td><code>Live/</code></td><td>Minimal MQTT-over-WebSocket client and live stream</td></tr>
 <tr><td><code>State/</code></td><td>Metric store, display configuration</td></tr>
 <tr><td><code>History/</code></td><td>History store and hover chart</td></tr>
-<tr><td><code>Targets/</code></td><td>Menu bar, Dock and floating window controllers</td></tr>
+<tr><td><code>Targets/</code></td><td>Menu bar, Dock, floating window, widget and Live Activity controllers</td></tr>
 <tr><td><code>UI/</code></td><td>Settings window pages and the glass kit</td></tr></table>
 <h2>App icon</h2>
 <p><code>swift scripts/make_icon.swift</code> redraws <code>Resources/AppIcon.icns</code>.</p>
@@ -252,7 +262,9 @@ doc("troubleshooting", "Troubleshooting & privacy", "Common problems, and exactl
 <h3>Nothing is live (no ⚡)</h3><p>The live stream needs an access token. Password sign-in only polls.</p>
 <h3>Password sign-in fails</h3><p>Accounts with two-factor authentication must use an access token.</p>
 <h3>Keychain asks for my password constantly</h3><p>Sign the app with a stable identity, see <a href="build.html">Build from source</a>.</p>
-<h3>The widgets are not listed</h3><p>Launch the app once from its final location, then reopen Edit Widgets. If they still do not show up, run <code>pluginkit -a /Applications/VRMToolbar.app/Contents/PlugIns/VRMWidget.appex</code>. Unsigned or ad-hoc signed builds may be rejected.</p>\n<h3>The menu bar item disappeared</h3><p>Crowded menu bars (especially on notched Macs) hide overflow items. Remove other items or shorten labels.</p>
+<h3>The widgets are not listed</h3><p>Launch the app once from its final location, then reopen Edit Widgets. If they still do not show up, run <code>pluginkit -a /Applications/VRMToolbar.app/Contents/PlugIns/VRMWidget.appex</code>. Unsigned or ad-hoc signed builds may be rejected.</p>\n<h3>The Live Activity does not appear</h3><p>You need macOS 27.3 or later. Look for an orange message under <b>Show in</b> on the Displays page. If <i>Only show while active</i> is on and the value is idle, the activity is ended on purpose. Changing a value to another target and back starts it again.</p>
+<h3>Widgets or the Live Activity stay empty after an update</h3><p>Quit VRM Toolbar, keep a single copy in Applications and start it from there. If they are still empty, restart your Mac.</p>
+<h3>The menu bar item disappeared</h3><p>Crowded menu bars (especially on notched Macs) hide overflow items. Remove other items or shorten labels.</p>
 <h2>Privacy</h2>
 <ul><li>VRM Toolbar talks only to Victron’s services: the VRM API at <code>vrmapi.victronenergy.com</code> and the VRM MQTT broker at <code>webmqtt*.victronenergy.com</code>.</li>
 <li>No analytics, telemetry or third-party servers.</li>
@@ -283,12 +295,12 @@ FW = lambda cls, tag: f'''<div class="fw {cls}"><span class="tag">{tag}</span><h
 <div class="row"><span>Solar yield</span><span>412 W</span></div>
 <div class="row"><span>Consumption</span><span>186 W</span></div></div>'''
 
-home = head("VRM Toolbar — your Victron battery, always in sight", "A native Mac menu bar, Dock and floating-window display for your Victron VRM installation. Live values, history charts, Liquid Glass design.") + top("home") + f'''
+home = head("VRM Toolbar — your Victron battery, always in sight", "A native Mac menu bar, Dock, floating-window, widget and Live Activity display for your Victron VRM installation. Live values, history charts, Liquid Glass design.") + top("home") + f'''
 <div class="wrap">
 <section class="hero"><div>
 <img class="app-icon" src="assets/icon.png" alt="VRM Toolbar app icon">
 <h1>Your Victron system, <em>always in sight.</em></h1>
-<p class="lead">VRM Toolbar puts battery charge, solar yield and any other VRM value into your Mac’s menu bar, Dock icon or beautifully styled floating windows. Live, not eventually.</p>
+<p class="lead">VRM Toolbar puts battery charge, solar yield and any other VRM value into your Mac’s menu bar, Dock icon, beautifully styled floating windows, widgets or a Live Activity. Live, not eventually.</p>
 <div class="actions"><a class="btn primary" href="{REPO}/releases/latest">Download for Mac</a><a class="btn" href="getting-started.html">Get started</a><a class="btn" href="{REPO}">View on GitHub</a></div>
 <p style="margin-top:22px"><span class="badge glass"><i></i>Free &amp; open source · macOS 14+ · Native SwiftUI</span></p>
 </div>
@@ -303,7 +315,7 @@ home = head("VRM Toolbar — your Victron battery, always in sight", "A native M
 <p class="sub">Designed like the rest of macOS: translucent, calm and quick to read.</p>
 <div class="grid3">
 <div class="card glass"><div class="ico">⚡</div><h3>Live streaming</h3><p>Values arrive over VRM’s MQTT broker the moment they change. No waiting for the next poll.</p></div>
-<div class="card glass"><div class="ico">📍</div><h3>Everywhere you look</h3><p>Menu bar items, the Dock tile, floating panels and configurable Notification Center widgets.</p></div>
+<div class="card glass"><div class="ico">📍</div><h3>Everywhere you look</h3><p>Menu bar items, the Dock tile, floating panels, configurable widgets and, on macOS 27.3, Live Activities.</p></div>
 <div class="card glass"><div class="ico">🎨</div><h3>Four materials, three layouts</h3><p>Glass, Frosted, Solid or Neon. List, Tiles or Hero. Your accent, your typeface, your corners.</p></div>
 <div class="card glass"><div class="ico">📈</div><h3>Hover for history</h3><p>Hover any value for a 24-hour chart with min, max and average.</p></div>
 <div class="card glass"><div class="ico">🫥</div><h3>Show only when relevant</h3><p>Hide shore power when you are unplugged. Displays can disappear below a threshold you choose.</p></div>
@@ -316,7 +328,7 @@ home = head("VRM Toolbar — your Victron battery, always in sight", "A native M
 
 <section class="block"><div class="eyebrow">Setup</div><h2 class="title">Up and running in minutes.</h2><br>
 <ol class="steps">
-<li class="glass"><div><b>Build the app</b><span>Clone the repo and run <code>./scripts/bundle.sh</code>.</span></div></li>
+<li class="glass"><div><b>Download the app</b><span>Open the DMG and drag VRM Toolbar to Applications.</span></div></li>
 <li class="glass"><div><b>Paste your VRM access token</b><span>Create it under VRM › Preferences › Integrations.</span></div></li>
 <li class="glass"><div><b>Pick the values you care about</b><span>Choose a place for each one, and you’re done.</span></div></li>
 </ol></section>

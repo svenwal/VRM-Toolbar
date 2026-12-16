@@ -1,6 +1,6 @@
 # VRM Toolbar
 
-Your Victron battery, always in sight. VRM Toolbar shows live values from your [Victron VRM](https://vrm.victronenergy.com) installation in the Mac menu bar, on the Dock icon, or in styled floating windows, with 24‑hour history charts on hover.
+Your Victron battery, always in sight. VRM Toolbar shows live values from your [Victron VRM](https://vrm.victronenergy.com) installation in the Mac menu bar, on the Dock icon, in styled floating windows, in Notification Center widgets or as a Live Activity (macOS 27.3+), with 24‑hour history charts on hover.
 
 **Docs & homepage:** https://svenwal.github.io/VRM-Toolbar/
 
@@ -10,7 +10,7 @@ Get the signed and notarized DMG (Apple Silicon, macOS 14+) from the [latest rel
 
 ## Build from source
 
-Requires macOS 14+ and the Xcode command line tools.
+Requires Xcode 27.3 or later. The built app runs on macOS 14+.
 
 ```sh
 ./scripts/bundle.sh
@@ -18,6 +18,8 @@ open build/VRMToolbar.app
 ```
 
 Then sign in with a VRM access token (VRM › Preferences › Integrations) and add displays. See the [documentation](https://svenwal.github.io/VRM-Toolbar/getting-started.html) for details.
+
+For a signed and notarized DMG, run `./scripts/release.sh`.
 
 ## Development
 

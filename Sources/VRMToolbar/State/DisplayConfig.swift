@@ -4,7 +4,14 @@ import Observation
 import SwiftUI
 
 enum DisplayTarget: String, Codable, CaseIterable, Identifiable {
-    case menuBar, dock, floating, widget
+    case menuBar, dock, floating, widget, liveActivity
+
+    /// Targets this Mac can show; Live Activities arrived in macOS 27.3.
+    static var available: [DisplayTarget] {
+        if #available(macOS 27.3, *) { return allCases }
+        return allCases.filter { $0 != .liveActivity }
+    }
+
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -12,6 +19,7 @@ enum DisplayTarget: String, Codable, CaseIterable, Identifiable {
         case .dock: "Dock icon"
         case .floating: "Floating window"
         case .widget: "Widget"
+        case .liveActivity: "Live Activity"
         }
     }
     var symbol: String {
@@ -20,6 +28,7 @@ enum DisplayTarget: String, Codable, CaseIterable, Identifiable {
         case .dock: "dock.rectangle"
         case .floating: "macwindow"
         case .widget: "square.grid.2x2"
+        case .liveActivity: "livephoto"
         }
     }
 }

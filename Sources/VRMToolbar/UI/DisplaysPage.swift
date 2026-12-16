@@ -33,12 +33,14 @@ struct DisplaysPage: View {
             let items = displays.items(inWidget: set)
             if !items.isEmpty { result.append(ItemGroup(id: set.id.uuidString, title: set.name, symbol: DisplayTarget.widget.symbol, items: items)) }
         }
+        let activity = displays.items(for: .liveActivity)
+        if !activity.isEmpty { result.append(ItemGroup(id: "liveActivity", title: "Live Activity", symbol: DisplayTarget.liveActivity.symbol, items: activity)) }
         return result
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            PageHeader(title: "Displays", subtitle: "Each display shows one value in the menu bar, Dock, a floating window or a widget")
+            PageHeader(title: "Displays", subtitle: "Each display shows one value in the menu bar, Dock, a floating window, a widget or a Live Activity")
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 8) {
                     Button { add() } label: { Label("Add display", systemImage: "plus").frame(maxWidth: .infinity) }
@@ -192,9 +194,16 @@ struct DisplayEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Picker("Show in", selection: $item.target) {
-                ForEach(DisplayTarget.allCases) { Text($0.title).tag($0) }
+                ForEach(DisplayTarget.available) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            if item.target == .liveActivity {
+                Text("All Live Activity values share one activity in the menu bar (up to 6). The first one is shown next to the bolt.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if let problem = store.liveActivityProblem {
+                    Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
+                }
+            }
             if item.target == .floating {
                 Picker("Window", selection: Binding(
                     get: { item.windowId ?? displays.windows.first?.id ?? UUID() },

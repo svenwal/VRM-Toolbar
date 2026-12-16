@@ -2,6 +2,14 @@
 
 All notable changes to VRM Toolbar. Newest first.
 
+## 0.4.0 - 2026-12-16
+
+### Added
+- <b>Live Activity</b> display on macOS 27.3 or later: choose <i>Displays › Show in › Live Activity</i> to see your values as a live activity in the menu bar.
+
+### Fixed
+- The value on the Dock icon could stop updating.
+
 ## 0.3.1 - 2026-12-16
 
 ### Added

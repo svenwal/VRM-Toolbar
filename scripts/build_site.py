@@ -7,6 +7,10 @@ OUT = str(ROOT / "docs")
 
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
+ ("0.4.0", "2026-12-16", {
+   "Added": ["<b>Live Activity</b> display on macOS 27.3 or later: choose <i>Displays › Show in › Live Activity</i> to see your values as a live activity in the menu bar."],
+   "Fixed": ["The value on the Dock icon could stop updating."],
+ }),
  ("0.3.1", "2026-12-16", {
    "Added": ["Download as a signed and notarized DMG from <a href=\"https://github.com/svenwal/VRM-Toolbar/releases/latest\">GitHub Releases</a> (Apple Silicon)."],
    "Fixed": ["Floating windows could no longer be dragged on macOS 27.3."],
@@ -123,6 +127,8 @@ doc("account", "Account & access token", "Connect VRM Toolbar to your Victron VR
 
 doc("displays", "Displays", "A display is one value, shown in the menu bar, the Dock icon, a floating window or a widget.", '''
 <h2>The Displays page</h2>
+<h2>Live Activity</h2>
+<p>On macOS 27.3 or later, choose <b>Show in › Live Activity</b>. All values with this target share one activity (up to six): the first is shown next to the bolt in the menu bar, the rest when you open it. macOS limits how long a Live Activity runs. If it disappears, open the VRM Toolbar settings to start it again.</p>
 <p>The list on the left is grouped by where each display appears: <b>Menu bar</b>, <b>Dock icon</b>, one group per floating window and one per widget set. Groups collapse. Hover a row to reveal move up/down arrows and a delete button, or drag rows to reorder them within their group. The editor on the right changes the selected display.</p>
 <h2>Targets</h2>
 <table><tr><th>Target</th><th>What you get</th></tr>

@@ -5,22 +5,43 @@ import SwiftUI
 @MainActor
 final class DockTileController {
     private let store: MetricStore
-    private let host: NSHostingView<DockTileView>
+    private let imageView = NSImageView()
+    private var drawn: [String]?
 
     init(store: MetricStore) {
         self.store = store
-        host = NSHostingView(rootView: DockTileView(store: store))
-        host.frame = NSRect(origin: .zero, size: NSApp.dockTile.size == .zero ? NSSize(width: 128, height: 128) : NSApp.dockTile.size)
         observeForever { [weak self] in self?.sync() }
     }
 
     private func sync() {
         let hasDock = !store.displays.items(for: .dock).isEmpty
         let policy: NSApplication.ActivationPolicy = hasDock || store.displays.alwaysShowDockIcon ? .regular : .accessory
-        if NSApp.activationPolicy() != policy { NSApp.setActivationPolicy(policy) }
-        _ = store.metrics; _ = store.lastUpdate  // track
-        NSApp.dockTile.contentView = hasDock ? host : nil
-        host.rootView = DockTileView(store: store)
+        if NSApp.activationPolicy() != policy {
+            NSApp.setActivationPolicy(policy)
+            drawn = nil   // a newly shown Dock icon starts blank
+        }
+        guard hasDock else {
+            if NSApp.dockTile.contentView != nil {
+                NSApp.dockTile.contentView = nil
+                NSApp.dockTile.display()
+            }
+            drawn = nil
+            return
+        }
+        // Reading everything that is shown also subscribes to it, live-streamed values included.
+        let content = [String(store.isStale)] + store.activeItems(store.displays.items(for: .dock)).prefix(3).flatMap {
+            [$0.label, store.metric(for: $0)?.formatted ?? "…"]
+        }
+        guard content != drawn else { return }
+        drawn = content
+
+        // Render to an image first: a Dock tile is drawn off screen, where a hosting view may not have re-rendered yet.
+        let size = NSApp.dockTile.size == .zero ? NSSize(width: 128, height: 128) : NSApp.dockTile.size
+        let renderer = ImageRenderer(content: DockTileView(store: store).frame(width: size.width, height: size.height))
+        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
+        imageView.image = renderer.nsImage
+        imageView.frame = NSRect(origin: .zero, size: size)
+        NSApp.dockTile.contentView = imageView
         NSApp.dockTile.display()
     }
 }

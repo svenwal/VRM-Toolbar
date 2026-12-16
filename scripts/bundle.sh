@@ -8,7 +8,7 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/VRMToolbar" "$APP/Contents/MacOS/"
 mkdir -p "$APP/Contents/Resources"; cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 BIN="$(swift build -c release --show-bin-path)"
-VERSION=0.3.1
+VERSION=0.4.0
 APPEX="$APP/Contents/PlugIns/VRMWidget.appex"
 mkdir -p "$APPEX/Contents/MacOS"
 cp "$BIN/VRMWidget" "$APPEX/Contents/MacOS/"
@@ -49,6 +49,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundleIdentifier</key><string>world.walther.vrm-toolbar</string>
 <key>CFBundleName</key><string>VRM Toolbar</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>NSSupportsLiveActivities</key><true/>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>

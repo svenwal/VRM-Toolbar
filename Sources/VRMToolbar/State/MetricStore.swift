@@ -51,6 +51,8 @@ final class MetricStore {
         self.displays = displays
         self.client = client
     }
+    /// Why the Live Activity is not showing, if it should be.
+    var liveActivityProblem: String?
 
     var isStale: Bool {
         // Streamed values update continuously, so a connected stream counts as fresh.

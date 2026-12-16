@@ -8,6 +8,7 @@ struct VRMWidgets: WidgetBundle {
     var body: some Widget {
         BatteryWidget()
         ValuesWidget()
+        if #available(macOS 27.3, *) { VRMLiveActivity() }
     }
 }
 

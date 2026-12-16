@@ -10,6 +10,7 @@ final class AppModel {
     private var floating: FloatingPanelController?
     private var hoverChart: HoverChartController?
     private var widgets: WidgetPublisher?
+    private var liveActivity: AnyObject?   // LiveActivityController, macOS 27.3+
 
     private init() { store = MetricStore(displays: displays) }
 
@@ -17,6 +18,7 @@ final class AppModel {
         statusItems = StatusItemController(store: store)
         dock = DockTileController(store: store)
         widgets = WidgetPublisher(store: store)
+        if #available(macOS 27.3, *) { liveActivity = LiveActivityController(store: store) }
         floating = FloatingPanelController(store: store)
         hoverChart = HoverChartController(store: store) { [weak self] source in
             switch source {

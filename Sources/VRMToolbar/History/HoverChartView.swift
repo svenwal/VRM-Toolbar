@@ -45,37 +45,73 @@ struct HoverChartView: View {
     let style: FloatingStyle
     var onSize: (CGSize) -> Void = { _ in }
 
-    private var series: [Sample] { store.series(for: item) }
-    private var fromVRM: Bool { store.history.hasRemote(store.usableRemoteKey(for: item)) }
-    private var loading: Bool { store.remoteKey(for: item).map { store.history.loading.contains($0) } ?? false }
+    /// What the popup shows. It is refreshed every couple of seconds instead of on every streamed value:
+    /// reading the store in `body` would redraw the chart for each change of any value.
+    struct Snapshot {
+        var title: String
+        var current: String
+        var data: [Sample]      // thinned for drawing
+        var stats: SeriesStats?
+        var fromVRM: Bool
+        var loading: Bool
+    }
+    @State private var snapshot: Snapshot
+
+    init(store: MetricStore, item: DisplayItem, style: FloatingStyle, onSize: @escaping (CGSize) -> Void = { _ in }) {
+        self.store = store; self.item = item; self.style = style; self.onSize = onSize
+        _snapshot = State(initialValue: Self.makeSnapshot(store, item))
+    }
+
+    private static func makeSnapshot(_ store: MetricStore, _ item: DisplayItem) -> Snapshot {
+        let full = store.series(for: item)
+        return Snapshot(title: item.title(in: store), current: store.metric(for: item)?.formatted ?? "…",
+                        data: thinned(full), stats: HistoryStore.stats(full),
+                        fromVRM: store.history.hasRemote(store.usableRemoteKey(for: item)),
+                        loading: store.remoteKey(for: item).map { store.history.loading.contains($0) } ?? false)
+    }
+
+    /// At most ~2 × `buckets` points. Each bucket keeps its lowest and highest sample, so peaks and dips survive.
+    private static func thinned(_ data: [Sample], buckets: Int = 120) -> [Sample] {
+        guard data.count > buckets * 2 else { return data }
+        let size = Double(data.count) / Double(buckets)
+        var out: [Sample] = []
+        out.reserveCapacity(buckets * 2)
+        for b in 0 ..< buckets {
+            let slice = data[Int(Double(b) * size) ..< min(Int(Double(b + 1) * size), data.count)]
+            guard let lo = slice.min(by: { $0.v < $1.v }), let hi = slice.max(by: { $0.v < $1.v }) else { continue }
+            out.append(contentsOf: lo.t <= hi.t ? [lo, hi] : [hi, lo])
+        }
+        return out
+    }
 
     var body: some View {
-        let data = series
-        let current = store.metric(for: item)?.formatted ?? "…"
+        let snap = snapshot
+        let data = snap.data
+        let current = snap.current
         let text = style.textColor
         let tint = style.tint.color
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(item.title(in: store)).font(.system(size: 12, weight: .medium, design: style.typeface.design))
+                Text(snap.title).font(.system(size: 12, weight: .medium, design: style.typeface.design))
                     .foregroundStyle(text.opacity(0.7)).lineLimit(1)
                 Spacer(minLength: 12)
                 Text(current).font(.system(size: 22, weight: .semibold, design: style.typeface.design)).monospacedDigit()
                     .foregroundStyle(text)
             }
 
-            if data.count >= 2, let st = HistoryStore.stats(data) {
-                chart(data, st: st, tint: tint, text: text)
+            if data.count >= 2, let st = snap.stats {
+                chart(data, st: st, current: current, tint: tint, text: text)
                 HStack(spacing: 14) {
                     stat("Min", st.min.v, st.min.t, current, text)
                     stat("Avg", st.avg, nil, current, text)
                     stat("Max", st.max.v, st.max.t, current, text)
                 }
-                Text(fromVRM ? "Last 24 hours · VRM" : "Since the app started")
+                Text(snap.fromVRM ? "Last 24 hours · VRM" : "Since the app started")
                     .font(.system(size: 10)).foregroundStyle(text.opacity(0.5))
             } else {
                 HStack(spacing: 8) {
-                    if loading { ProgressView().controlSize(.small) }
-                    Text(loading ? "Loading history…" : "Collecting data – the graph fills while the app runs.")
+                    if snap.loading { ProgressView().controlSize(.small) }
+                    Text(snap.loading ? "Loading history…" : "Collecting data – the graph fills while the app runs.")
                         .font(.system(size: 11)).foregroundStyle(text.opacity(0.6))
                 }
                 .frame(maxWidth: .infinity, minHeight: 90)
@@ -86,10 +122,19 @@ struct HoverChartView: View {
         .background { FloatingBackground(style: style) }
         .fixedSize()
         .onGeometryChange(for: CGSize.self, of: { $0.size }, action: onSize)
-        .task(id: item.id) { await store.loadHistory(for: item) }
+        .task(id: item.id) {
+            await store.loadHistory(for: item)
+            snapshot = Self.makeSnapshot(store, item)
+        }
+        .task(id: item.id) {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                snapshot = Self.makeSnapshot(store, item)
+            }
+        }
     }
 
-    private func chart(_ data: [Sample], st: SeriesStats, tint: Color, text: Color) -> some View {
+    private func chart(_ data: [Sample], st: SeriesStats, current: String, tint: Color, text: Color) -> some View {
         let span = max(st.max.v - st.min.v, abs(st.max.v) * 0.02, 0.5)
         return Chart {
             ForEach(data, id: \.t) { s in
@@ -115,7 +160,7 @@ struct HoverChartView: View {
             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { v in
                 AxisGridLine().foregroundStyle(text.opacity(0.1))
                 if let d = v.as(Double.self) {
-                    AxisValueLabel { Text(ValueFormat.string(d, like: store.metric(for: item)?.formatted ?? "")) }
+                    AxisValueLabel { Text(ValueFormat.string(d, like: current)) }
                         .foregroundStyle(text.opacity(0.55))
                 }
             }
@@ -153,6 +198,7 @@ final class HoverChartController {
               let item = store.displays.items.first(where: { $0.id == hover.item }),
               let anchor = anchorFrame(hover.source) else {
             panel?.orderOut(nil)
+            panel?.contentView = nil   // a hidden chart would keep redrawing on every value change
             return
         }
         var style = FloatingStyle()

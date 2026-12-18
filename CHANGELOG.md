@@ -2,6 +2,11 @@
 
 All notable changes to VRM Toolbar. Newest first.
 
+## 0.4.2 - 2026-12-18
+
+### Changed
+- Much lower CPU usage. The history chart is no longer redrawn on every live value, draws at most about 240 points (peaks and dips are kept) and is released when it is hidden.
+
 ## 0.4.1 - 2026-12-16
 
 ### Fixed

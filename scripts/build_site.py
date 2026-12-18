@@ -7,6 +7,9 @@ OUT = str(ROOT / "docs")
 
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
+ ("0.4.2", "2026-12-18", {
+   "Changed": ["Much lower CPU usage. The history chart is no longer redrawn on every live value, draws at most about 240 points (peaks and dips are kept) and is released when it is hidden."],
+ }),
  ("0.4.1", "2026-12-16", {
    "Fixed": ["The Live Activity stayed in the menu bar with old values after quitting the app. Quitting now ends it."],
  }),

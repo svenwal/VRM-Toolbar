@@ -18,6 +18,7 @@ final class AppModel {
     private init() { store = MetricStore(displays: displays) }
 
     func start() {
+        Updater.shared.start()
         statusItems = StatusItemController(store: store)
         dock = DockTileController(store: store)
         widgets = WidgetPublisher(store: store)
@@ -75,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         main.addItem(appItem)
         let menu = NSMenu()
         menu.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
+        menu.addItem(withTitle: "Check for Updates…", action: #selector(Updater.checkForUpdates(_:)), keyEquivalent: "").target = Updater.shared
         menu.addItem(.separator())
         menu.addItem(withTitle: "Hide VRM Toolbar", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         menu.addItem(withTitle: "Quit VRM Toolbar", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")

@@ -4,6 +4,7 @@ import SwiftUI
 struct GeneralPage: View {
     @Bindable var displays: DisplayStore
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var checksForUpdates = Updater.shared.checksAutomatically
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -24,7 +25,14 @@ struct GeneralPage: View {
                 Toggle("Always show Dock icon", isOn: $displays.alwaysShowDockIcon)
                 Text("When off, the Dock icon appears only while at least one display targets the Dock.")
                     .font(.caption).foregroundStyle(.secondary)
+                if Updater.shared.isAvailable {
+                    Toggle("Check for updates automatically", isOn: $checksForUpdates)
+                        .onChange(of: checksForUpdates) { _, on in Updater.shared.checksAutomatically = on }
+                    Button("Check for Updates…") { Updater.shared.checkForUpdates(nil) }
+                }
             }
+            // Sparkle asks on its own whether to check automatically; pick up that answer.
+            .onAppear { checksForUpdates = Updater.shared.checksAutomatically }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading).glassCard()
         }
     }

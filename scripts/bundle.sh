@@ -8,7 +8,12 @@ rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/VRMToolbar" "$APP/Contents/MacOS/"
 mkdir -p "$APP/Contents/Resources"; cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 BIN="$(swift build -c release --show-bin-path)"
-VERSION=0.5.0
+VERSION=0.6.0
+# Sparkle (updates). Its XPC services are only needed by sandboxed apps.
+SPARKLE="$APP/Contents/Frameworks/Sparkle.framework"
+mkdir -p "$APP/Contents/Frameworks"
+ditto .build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework "$SPARKLE"
+rm -rf "$SPARKLE/XPCServices" "$SPARKLE/Versions/B/XPCServices"
 APPEX="$APP/Contents/PlugIns/VRMWidget.appex"
 mkdir -p "$APPEX/Contents/MacOS"
 cp "$BIN/VRMWidget" "$APPEX/Contents/MacOS/"
@@ -51,6 +56,9 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSSupportsLiveActivities</key><true/>
 <key>CFBundleShortVersionString</key><string>$VERSION</string>
+<key>CFBundleVersion</key><string>$VERSION</string>
+<key>SUFeedURL</key><string>https://svenwal.github.io/VRM-Toolbar/appcast.xml</string>
+<key>SUPublicEDKey</key><string>HiXV7rC/K2vKxNn6x4eueZXNc47xX1niMrtEYWyEbLA=</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
@@ -62,10 +70,17 @@ IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | sed -n '
 SIGN_FLAGS=()
 [[ "$IDENTITY" == "Developer ID"* ]] && SIGN_FLAGS=(--options runtime --timestamp)
 if [[ -n "$IDENTITY" ]]; then
+  # Inside out: Sparkle's helpers, then the framework, then our bundles.
+  for part in "$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Versions/B/Updater.app" "$SPARKLE"; do
+    codesign --force $SIGN_FLAGS --sign "$IDENTITY" "$part"
+  done
   codesign --force $SIGN_FLAGS --sign "$IDENTITY" --identifier world.walther.vrm-toolbar.widget --entitlements Resources/Widget.entitlements "$APPEX"
   codesign --force $SIGN_FLAGS --sign "$IDENTITY" --identifier world.walther.vrm-toolbar --entitlements Resources/App.entitlements "$APP"
 else
   echo "warning: no signing identity found, using ad-hoc signature (Keychain will prompt after each rebuild)"
+  for part in "$SPARKLE/Versions/B/Autoupdate" "$SPARKLE/Versions/B/Updater.app" "$SPARKLE"; do
+    codesign --force --sign - "$part"
+  done
   codesign --force --sign - --entitlements Resources/Widget.entitlements "$APPEX"
   codesign --force --sign - "$APP"
 fi

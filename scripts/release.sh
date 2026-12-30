@@ -26,3 +26,13 @@ ZIP=build/VRM-Toolbar-StableBar.zip
 rm -f "$ZIP"
 ditto -c -k --norsrc --keepParent stablebar/vrm-toolbar "$ZIP"
 echo "Built $ZIP"
+# The Sparkle appcast, signed with the EdDSA key in the login keychain and served from docs/.
+# Publish the GitHub release first, then push docs/appcast.xml, so the feed never points at a missing DMG.
+FEED="$(mktemp -d)"
+cp "$DMG" "$FEED/"
+.build/artifacts/sparkle/Sparkle/bin/generate_appcast \
+  --download-url-prefix "https://github.com/svenwal/VRM-Toolbar/releases/download/v$VERSION/" \
+  --link "https://svenwal.github.io/VRM-Toolbar/" \
+  -o docs/appcast.xml "$FEED"
+rm -rf "$FEED"
+echo "Wrote docs/appcast.xml"

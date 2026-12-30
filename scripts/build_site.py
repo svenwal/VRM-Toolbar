@@ -7,6 +7,9 @@ OUT = str(ROOT / "docs")
 
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
+ ("0.6.0", "2026-12-30", {
+   "Added": ["Automatic updates with <a href=\"https://sparkle-project.org\">Sparkle</a>: <i>Check for Updates…</i> in the menu and under General. Versions up to 0.5.0 have to be updated by hand once."],
+ }),
  ("0.5.0", "2026-12-30", {
    "Added": ["<b>StableBar</b> display: show your values in <a href=\"https://stablebar.app\">StableBar</a> with <i>Displays › Show in › StableBar</i> and the included widget package."],
    "Fixed": ["The StableBar widget package now passes on only display text from the app, so the file it reads can’t add commands to the bar. If you added it before, uninstall it in StableBar and add the new download."],
@@ -235,6 +238,8 @@ doc("widgets", "Widgets", "Collect values into sets, and show each set in its ow
 doc("settings", "General settings", "Refresh interval, launch at login, and Dock behaviour.", '''
 <h2>Refresh every</h2>
 <p>How often the VRM API is polled: 30 seconds, 1, 2, 5 or 10 minutes. Streamed values update instantly regardless.</p>
+<h2>Updates</h2>
+<p>From version 0.6.0, VRM Toolbar updates itself with <a href="https://sparkle-project.org">Sparkle</a>. Choose <b>Check for Updates…</b> in the menu of any menu bar item, in the app menu or under <b>General</b>. <i>Check for updates automatically</i> turns the background check on or off. Updates are signed, and downloaded from GitHub Releases.</p>
 <h2>Launch at login</h2>
 <p>Registers VRM Toolbar as a login item so your readouts are there when you sit down.</p>
 <h2>Always show Dock icon</h2>

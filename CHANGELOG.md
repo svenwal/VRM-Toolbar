@@ -2,6 +2,11 @@
 
 All notable changes to VRM Toolbar. Newest first.
 
+## 0.6.0 - 2026-12-30
+
+### Added
+- Automatic updates with <a href="https://sparkle-project.org">Sparkle</a>: <i>Check for Updates…</i> in the menu and under General. Versions up to 0.5.0 have to be updated by hand once.
+
 ## 0.5.0 - 2026-12-30
 
 ### Added

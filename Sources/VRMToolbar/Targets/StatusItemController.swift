@@ -60,7 +60,11 @@ final class StatusItemController: NSObject {
         let settings = NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         let quit = NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         for i in [refresh, settings] { i.target = self }
-        [refresh, settings, quit].forEach(menu.addItem)
+        [refresh, settings].forEach(menu.addItem)
+        if Updater.shared.isAvailable {
+            menu.addItem(withTitle: "Check for Updates…", action: #selector(Updater.checkForUpdates(_:)), keyEquivalent: "").target = Updater.shared
+        }
+        menu.addItem(quit)
         return menu
     }
 

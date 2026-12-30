@@ -4,12 +4,17 @@ import Observation
 import SwiftUI
 
 enum DisplayTarget: String, Codable, CaseIterable, Identifiable {
-    case menuBar, dock, floating, widget, liveActivity
+    case menuBar, dock, floating, widget, liveActivity, stableBar
 
-    /// Targets this Mac can show; Live Activities arrived in macOS 27.3.
+    /// Targets this Mac can show; Live Activities arrived in macOS 27.3, StableBar has to be installed.
     static var available: [DisplayTarget] {
-        if #available(macOS 27.3, *) { return allCases }
-        return allCases.filter { $0 != .liveActivity }
+        allCases.filter { target in
+            switch target {
+            case .liveActivity: if #available(macOS 27.3, *) { true } else { false }
+            case .stableBar: NSWorkspace.shared.urlForApplication(withBundleIdentifier: "org.stablebar.app") != nil
+            default: true
+            }
+        }
     }
 
     var id: String { rawValue }
@@ -20,6 +25,7 @@ enum DisplayTarget: String, Codable, CaseIterable, Identifiable {
         case .floating: "Floating window"
         case .widget: "Widget"
         case .liveActivity: "Live Activity"
+        case .stableBar: "StableBar"
         }
     }
     var symbol: String {
@@ -29,6 +35,7 @@ enum DisplayTarget: String, Codable, CaseIterable, Identifiable {
         case .floating: "macwindow"
         case .widget: "square.grid.2x2"
         case .liveActivity: "livephoto"
+        case .stableBar: "menubar.arrow.up.rectangle"
         }
     }
 }

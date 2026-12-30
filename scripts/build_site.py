@@ -7,6 +7,9 @@ OUT = str(ROOT / "docs")
 
 # (version, date, {section: [items]}) — newest first
 CHANGELOG = [
+ ("0.5.0", "2026-12-30", {
+   "Added": ["<b>StableBar</b> display: show your values in <a href=\"https://stablebar.app\">StableBar</a> with <i>Displays › Show in › StableBar</i> and the included widget package."],
+ }),
  ("0.4.2", "2026-12-18", {
    "Changed": ["Much lower CPU usage. The history chart is no longer redrawn on every live value, draws at most about 240 points (peaks and dips are kept) and is released when it is hidden."],
  }),
@@ -131,16 +134,17 @@ doc("account", "Account & access token", "Connect VRM Toolbar to your Victron VR
 <p>If your account has more than one installation, each display has an <b>Installation</b> picker, so you can mix values from a boat, a camper and a cabin.</p>
 ''')
 
-doc("displays", "Displays", "A display is one value, shown in the menu bar, the Dock icon, a floating window, a widget or a Live Activity.", '''
+doc("displays", "Displays", "A display is one value, shown in the menu bar, the Dock icon, a floating window, a widget, a Live Activity or StableBar.", '''
 <h2>The Displays page</h2>
-<p>The list on the left is grouped by where each display appears: <b>Menu bar</b>, <b>Dock icon</b>, one group per floating window, one per widget set and one for the Live Activity. Groups collapse. Hover a row to reveal move up/down arrows and a delete button, or drag rows to reorder them within their group. The editor on the right changes the selected display.</p>
+<p>The list on the left is grouped by where each display appears: <b>Menu bar</b>, <b>Dock icon</b>, one group per floating window, one per widget set one for the Live Activity and one for StableBar. Groups collapse. Hover a row to reveal move up/down arrows and a delete button, or drag rows to reorder them within their group. The editor on the right changes the selected display.</p>
 <h2>Targets</h2>
 <table><tr><th>Target</th><th>What you get</th></tr>
 <tr><td><b>Menu bar</b></td><td>One status item per display, with an optional SF Symbol in front and the value as text. Dimmed when the data is stale.</td></tr>
 <tr><td><b>Dock icon</b></td><td>The Dock tile renders up to three values over an electric-blue badge. The Dock icon is always visible by default; with <i>Always show Dock icon</i> turned off, it appears only while a display uses it.</td></tr>
 <tr><td><b>Floating window</b></td><td>A translucent, always-on-top panel with any number of values. See <a href="windows.html">Floating windows</a>.</td></tr>
 <tr><td><b>Widget</b></td><td>A value collected into a widget set for Notification Center and the desktop. See <a href="widgets.html">Widgets</a>.</td></tr>
-<tr><td><b>Live Activity</b></td><td>macOS 27.3 or later. A live activity in the menu bar, see below.</td></tr></table>
+<tr><td><b>Live Activity</b></td><td>macOS 27.3 or later. A live activity in the menu bar, see below.</td></tr>
+<tr><td><b>StableBar</b></td><td>A widget in the <a href="https://stablebar.app">StableBar</a> menu bar replacement, see below.</td></tr></table>
 <h2>Live Activity</h2>
 <p>Choose <b>Show in › Live Activity</b>. The option is hidden on Macs older than macOS 27.3.</p>
 <ul><li>All values with this target share <b>one</b> activity, up to six. Drag them in the Displays list to change their order.</li>
@@ -149,11 +153,17 @@ doc("displays", "Displays", "A display is one value, shown in the menu bar, the 
 <li>If you dismiss the activity, it stays away until you change its values or bring VRM Toolbar to the front. The same applies if macOS ends it after its time limit.</li>
 <li><i>Only show while active</i> applies too. When every value is idle, the activity ends.</li>
 <li>Quitting VRM Toolbar ends the activity.</li></ul>
+<h2>StableBar</h2>
+<p>The <b>StableBar</b> option is shown when <a href="https://stablebar.app">StableBar</a> is installed.</p>
+<ol><li>Choose <b>Show in › StableBar</b> for each value you want.</li>
+<li>Download <a href="https://github.com/svenwal/VRM-Toolbar/releases/latest/download/VRM-Toolbar-StableBar.zip">VRM-Toolbar-StableBar.zip</a> and unpack it.</li>
+<li>In StableBar, open <b>Settings › Store › ⋯ › Open a folder…</b>, pick the unpacked <code>vrm-toolbar</code> folder, review it and choose <b>Add to bar</b>.</li></ol>
+<p>All values share one widget; click it for the list. The widget hides while VRM Toolbar isn’t running. The history chart on hover isn’t available in StableBar. The package script only prints the file VRM Toolbar writes to <code>~/Library/Application Support/VRM Toolbar/stablebar.json</code>; it never sees your VRM token.</p>
 <h2>Options</h2>
 <table><tr><th>Option</th><th>Effect</th></tr>
 <tr><td>Label</td><td>Overrides the name shown for the value.</td></tr>
 <tr><td>Unit</td><td>Replaces the unit VRM reports, for example <code>%</code> for a tank level.</td></tr>
-<tr><td>SF Symbol</td><td>Menu bar only. Any SF Symbols name, such as <code>bolt.fill</code> or <code>battery.100</code>.</td></tr>
+<tr><td>SF Symbol</td><td>Menu bar and StableBar (which uses the first value’s symbol). Any SF Symbols name, such as <code>bolt.fill</code> or <code>battery.100</code>.</td></tr>
 <tr><td>Hero value</td><td>Floating windows only. Marks the one big value in the Hero layout. Only one per window.</td></tr>
 <tr><td>Only show while active</td><td>Hides the display while the value is at or below a threshold. Perfect for shore power or AC input that should vanish when you are unplugged.</td></tr>
 <tr><td>Installation</td><td>Which of your installations the value comes from. Shown when you have more than one.</td></tr></table>

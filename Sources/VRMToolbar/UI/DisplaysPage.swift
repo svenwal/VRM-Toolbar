@@ -35,12 +35,14 @@ struct DisplaysPage: View {
         }
         let activity = displays.items(for: .liveActivity)
         if !activity.isEmpty { result.append(ItemGroup(id: "liveActivity", title: "Live Activity", symbol: DisplayTarget.liveActivity.symbol, items: activity)) }
+        let stableBar = displays.items(for: .stableBar)
+        if !stableBar.isEmpty { result.append(ItemGroup(id: "stableBar", title: "StableBar", symbol: DisplayTarget.stableBar.symbol, items: stableBar)) }
         return result
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            PageHeader(title: "Displays", subtitle: "Each display shows one value in the menu bar, Dock, a floating window, a widget or a Live Activity")
+            PageHeader(title: "Displays", subtitle: "Each display shows one value in the menu bar, Dock, a floating window, a widget, a Live Activity or StableBar")
             HStack(alignment: .top, spacing: 16) {
                 VStack(spacing: 8) {
                     Button { add() } label: { Label("Add display", systemImage: "plus").frame(maxWidth: .infinity) }
@@ -194,7 +196,8 @@ struct DisplayEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Picker("Show in", selection: $item.target) {
-                ForEach(DisplayTarget.available) { Text($0.title).tag($0) }
+                // An existing StableBar display stays selectable if StableBar is uninstalled.
+                ForEach(DisplayTarget.allCases.filter { DisplayTarget.available.contains($0) || $0 == item.target }) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             if item.target == .liveActivity {
@@ -203,6 +206,10 @@ struct DisplayEditor: View {
                 if let problem = store.liveActivityProblem {
                     Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange)
                 }
+            }
+            if item.target == .stableBar {
+                Text("All StableBar values share one widget. Add it once in StableBar: Settings › Store › ⋯ › Open a folder…, then pick the VRM Toolbar package.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             if item.target == .floating {
                 Picker("Window", selection: Binding(
@@ -255,7 +262,7 @@ struct DisplayEditor: View {
                 TextField("Unit", text: Binding(get: { item.unit ?? "" }, set: { item.unit = $0.isEmpty ? nil : $0 }),
                           prompt: Text("e.g. %")).textFieldStyle(.roundedBorder).frame(width: 80)
                     .help("Optional. Replaces the unit VRM reports, e.g. % for a tank level.")
-                if item.target == .menuBar {
+                if item.target == .menuBar || item.target == .stableBar {
                     TextField("SF Symbol", text: $item.symbol, prompt: Text("bolt.fill")).textFieldStyle(.roundedBorder).frame(width: 130)
                 }
             }

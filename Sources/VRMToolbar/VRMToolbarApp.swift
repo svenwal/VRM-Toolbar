@@ -12,6 +12,7 @@ final class AppModel {
     private var floating: FloatingPanelController?
     private var hoverChart: HoverChartController?
     private var widgets: WidgetPublisher?
+    private(set) var stableBar: StableBarPublisher?
     private var liveActivity: AnyObject?   // LiveActivityController, macOS 27.3+
 
     private init() { store = MetricStore(displays: displays) }
@@ -20,6 +21,7 @@ final class AppModel {
         statusItems = StatusItemController(store: store)
         dock = DockTileController(store: store)
         widgets = WidgetPublisher(store: store)
+        stableBar = StableBarPublisher(store: store)
         if #available(macOS 27.3, *) { liveActivity = LiveActivityController(store: store) }
         floating = FloatingPanelController(store: store)
         hoverChart = HoverChartController(store: store) { [weak self] source in
@@ -51,6 +53,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppModel.shared.stableBar?.hide()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

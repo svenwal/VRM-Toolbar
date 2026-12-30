@@ -2,6 +2,11 @@
 
 All notable changes to VRM Toolbar. Newest first.
 
+## 0.5.0 - 2026-12-30
+
+### Added
+- <b>StableBar</b> display: show your values in <a href="https://stablebar.app">StableBar</a> with <i>Displays › Show in › StableBar</i> and the included widget package.
+
 ## 0.4.2 - 2026-12-18
 
 ### Changed

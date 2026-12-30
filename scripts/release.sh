@@ -21,3 +21,8 @@ grep -q "status: Accepted" build/notary.log || { echo "Notarization failed, see:
 xcrun stapler staple "$DMG"
 spctl -a -t open --context context:primary-signature -v "$DMG"
 echo "Built $DMG"
+# The StableBar widget package, attached to the release next to the DMG.
+ZIP=build/VRM-Toolbar-StableBar.zip
+rm -f "$ZIP"
+ditto -c -k --norsrc --keepParent stablebar/vrm-toolbar "$ZIP"
+echo "Built $ZIP"

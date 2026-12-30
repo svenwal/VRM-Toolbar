@@ -7,6 +7,9 @@ All notable changes to VRM Toolbar. Newest first.
 ### Added
 - <b>StableBar</b> display: show your values in <a href="https://stablebar.app">StableBar</a> with <i>Displays › Show in › StableBar</i> and the included widget package.
 
+### Fixed
+- The StableBar widget package now passes on only display text from the app, so the file it reads can’t add commands to the bar. If you added it before, uninstall it in StableBar and add the new download.
+
 ## 0.4.2 - 2026-12-18
 
 ### Changed
